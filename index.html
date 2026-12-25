@@ -3,7 +3,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pattern"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#f4f0e4"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#14201a">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<script>window.HOSTED=true;addEventListener('load',()=>{navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})})</script>
+<script>window.HOSTED=true;addEventListener('load',async()=>{navigator.storage?.persist?.().catch(()=>{});const w=navigator.serviceWorker;if(!w)return;
+/* pick up new versions by itself, but never in the middle of something */
+const had=!!w.controller;let due=false;const idle=()=>['sh','ob','pl','cam'].every(i=>document.getElementById(i)?.hidden),go=()=>{if(due&&idle()){due=false;location.reload()}};
+w.addEventListener('controllerchange',()=>{if(had){due=true;go()}});setInterval(go,1500);
+try{const r=await w.register('sw.js',{updateViaCache:'none'});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}catch{}})</script>
 <title>Pattern</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&display=swap" rel="stylesheet">
